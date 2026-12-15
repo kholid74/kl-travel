@@ -20,15 +20,17 @@ import {
   type ReportRangeKey,
 } from "@/domain/rules/reports"
 import { useLive } from "@/hooks/use-live"
+import { usePersona } from "@/hooks/use-persona"
 import { useQueryParams } from "@/hooks/use-query-params"
 import { ChartFrame, ChartTable } from "@/components/dashboard/charts/chart-frame"
 import { CHART } from "@/components/dashboard/charts/chart-theme"
 import { FilterBar, FilterSelect } from "@/components/dashboard/filters"
 import { KpiCard } from "@/components/dashboard/kpi-card"
 import { PageHeader } from "@/components/dashboard/page-header"
-import { PageSkeleton } from "@/components/dashboard/page-skeleton"
+import { NotFoundPanel, PageSkeleton } from "@/components/dashboard/page-skeleton"
 import { SectionCard } from "@/components/dashboard/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ColumnChart, HBarChart } from "./report-charts"
 
@@ -53,6 +55,7 @@ const shortMonth = (date: string) => {
 
 export function ReportsPage() {
   const live = useLive()
+  const { can, denial } = usePersona()
   const [query, setQuery] = useQueryParams(KEYS)
   const key = (RANGES.some((r) => r.value === query.range) ? query.range : "30d") as ReportRangeKey
 
@@ -73,6 +76,19 @@ export function ReportsPage() {
   }, [live, key, query.from, query.to])
 
   if (!live || !report) return <PageSkeleton />
+  if (!can("reports.view")) {
+    return (
+      <NotFoundPanel
+        title="Akses laporan dibatasi"
+        description={denial("reports.view") ?? "Peran ini tidak memiliki izin untuk melihat laporan."}
+        action={
+          <Button asChild variant="secondary">
+            <Link href="/dashboard">Kembali ke dashboard</Link>
+          </Button>
+        }
+      />
+    )
+  }
   const { range, trend, sales, destinations, leads, occupancy, aging, profit } = report
   const invalidCustom = key === "custom" && range.key !== "custom"
 

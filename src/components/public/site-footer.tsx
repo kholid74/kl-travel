@@ -25,7 +25,7 @@ const COLUMNS = [
     title: "Showcase",
     links: [
       { label: "Panduan demo", href: "/demo" },
-      { label: "Dashboard operasional", href: "/dashboard" },
+      { label: "Dashboard operasional", href: "/login" },
     ],
   },
 ]

@@ -31,7 +31,7 @@ export default function DemoPage() {
       <div className="mt-12 grid gap-5 md:grid-cols-2">
         {[
           { href: "/", icon: Globe, title: "Website publik", body: "Beranda, paket, destinasi, alur booking open trip, serta permintaan private dan custom trip." },
-          { href: "/dashboard", icon: LayoutDashboard, title: "Dashboard operasional", body: "Booking, inquiry, keberangkatan, pembayaran, operasional trip, HPP, dan laporan." },
+          { href: "/login", icon: LayoutDashboard, title: "Dashboard operasional", body: "Booking, inquiry, keberangkatan, pembayaran, operasional trip, HPP, dan laporan." },
         ].map(({ href, icon: Icon, title, body }) => (
           <Link key={href} href={href} className="group flex flex-col rounded-[4px] border border-border bg-card p-6 transition-colors hover:border-ocean-900 md:p-8">
             <span className="flex items-center justify-between">

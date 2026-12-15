@@ -2,14 +2,17 @@
 
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { usePersona } from "@/hooks/use-persona"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { DASHBOARD_NAV, findNavItem } from "./nav-config"
+import { findNavItem, getVisibleDashboardNav } from "./nav-config"
 
 export function SidebarNav({ pathname, collapsed = false, onNavigate }: { pathname: string; collapsed?: boolean; onNavigate?: () => void }) {
+  const { can } = usePersona()
+  const groups = getVisibleDashboardNav(can)
   const active = findNavItem(pathname)?.item.href
   return (
     <nav aria-label="Navigasi dashboard" className="flex flex-col gap-5 px-3 py-4">
-      {DASHBOARD_NAV.map((group) => (
+      {groups.map((group) => (
         <div key={group.label}>
           <p className={cn("mb-1.5 px-3 text-[0.6875rem] font-semibold tracking-[0.12em] text-ivory-50/50 uppercase", collapsed && "sr-only")}>
             {group.label}

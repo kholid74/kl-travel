@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { demoStatus, resetDemoData } from "@/services/demo-service"
 import { useDbStore } from "@/stores/db-store"
+import { useUiStore } from "@/stores/ui-store"
 import { DemoJourneyList } from "./demo-journey"
 
 /** Reset with confirmation; used by the demo panel, the stale-data banner, and Pengaturan. */
@@ -63,6 +64,7 @@ export function ResetDemoButton({ children, onDone, ...props }: ComponentProps<t
 export function DemoPanel({ context, onNavigate }: { context: "public" | "dashboard"; onNavigate?: () => void }) {
   const db = useDbStore((state) => state.db)
   const persistent = useDbStore((state) => state.persistent)
+  const demoEntered = useUiStore((state) => state.demoEntered)
   // The database only exists after hydration, so reading the clock here cannot cause a mismatch.
   const status = db ? demoStatus(db, new Date().toISOString()) : null
 
@@ -100,7 +102,7 @@ export function DemoPanel({ context, onNavigate }: { context: "public" | "dashbo
       <div className="grid gap-2">
         {context === "public" ? (
           <Button asChild variant="default">
-            <Link href="/dashboard" onClick={onNavigate}>
+            <Link href={demoEntered ? "/dashboard" : "/login"} onClick={onNavigate}>
               Buka dashboard operasional
             </Link>
           </Button>

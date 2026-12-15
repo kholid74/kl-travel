@@ -1,6 +1,7 @@
 "use client"
 
-import { Check, ChevronsUpDown } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { Check, ChevronsUpDown, LogOut } from "lucide-react"
 import { getSeedTeam } from "@/services/catalog-server"
 import {
   DropdownMenu,
@@ -23,8 +24,10 @@ function initials(name: string) {
 
 /** "Lihat sebagai": demo replacement for login (CONTEXT.md → Persona). */
 export function PersonaSwitcher() {
+  const router = useRouter()
   const personaId = useUiStore((state) => state.personaId)
   const setPersona = useUiStore((state) => state.setPersona)
+  const exitDemo = useUiStore((state) => state.exitDemo)
   const users = useDbStore((state) => state.db?.users)
   const roles = useDbStore((state) => state.db?.roles)
 
@@ -63,6 +66,17 @@ export function PersonaSwitcher() {
             {user.id === current.id && <Check className="size-4" aria-hidden="true" />}
           </DropdownMenuItem>
         ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={() => {
+            exitDemo()
+            router.replace("/login")
+          }}
+          className="gap-2.5 py-2 text-muted-foreground focus:text-foreground"
+        >
+          <LogOut className="size-4" aria-hidden="true" />
+          <span>Keluar dari demo</span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

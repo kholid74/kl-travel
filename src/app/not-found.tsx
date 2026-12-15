@@ -25,7 +25,7 @@ export default function NotFound() {
             <Link href="/">Kembali ke beranda</Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
-            <Link href="/dashboard">Buka dashboard</Link>
+            <Link href="/login">Buka dashboard</Link>
           </Button>
         </div>
       </main>
