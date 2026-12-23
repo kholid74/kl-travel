@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         has: [{ type: "host", value: "nusavista-journey.vercel.app" }],
-        destination: "https://nusavista-journey.demo.kalsara.id/:path*",
+        destination: "https://travel-wisata.demo.kalsara.id/:path*",
         permanent: true,
       },
     ];
