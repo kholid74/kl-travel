@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // The public site's Demo button lives bottom-left.
   devIndicators: { position: "bottom-right" },
+  experimental: {
+    agentUpgrade: "security",
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
