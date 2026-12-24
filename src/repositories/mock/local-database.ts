@@ -46,9 +46,12 @@ export class LocalDatabase implements DataSource {
       current = this.seed(this.clock.now())
       this.persist(current)
       notices.push(notice === "corrupt" ? "reset_corrupt" : "seeded")
+    } else if (current.meta.seedVersion !== SEED_VERSION) {
+      current = this.seed(this.clock.now())
+      this.persist(current)
+      notices.push("seeded")
     } else {
       notices.push(notice === "migrated" ? "migrated" : "restored")
-      if (current.meta.seedVersion !== SEED_VERSION) notices.push("seed_outdated")
     }
     if (!this.storage.persistent) notices.push("memory_only")
     this.state = { db: current, version: 1, persistent: this.storage.persistent, notices }

@@ -5,7 +5,9 @@ import { SCHEMA_VERSION } from "@/data/seed/build-seed"
  * Upgrades from version N to N+1. Add an entry whenever the shape of DemoDatabase changes,
  * and bump SCHEMA_VERSION in data/seed/build-seed.ts.
  */
-const MIGRATIONS: Record<number, (db: Record<string, unknown>) => Record<string, unknown>> = {}
+const MIGRATIONS: Record<number, (db: Record<string, unknown>) => Record<string, unknown>> = {
+  1: (db) => db,
+}
 
 export type MigrationResult = { db: DemoDatabase; migrated: boolean } | { db: null; reason: "unknown_version" | "invalid" }
 

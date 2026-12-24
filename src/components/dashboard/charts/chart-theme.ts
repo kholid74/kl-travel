@@ -16,7 +16,7 @@ export const CHART = {
   status: { good: "#0ca30c", warning: "#fab219", serious: "#ec835a", critical: "#d03b3b" },
   grid: "#e4e7ec",
   axis: "#848e9f",
-  tick: "#667085",
+  tick: "#525c6a",
   cursor: "#f2f4f7",
 } as const
 

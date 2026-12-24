@@ -46,8 +46,8 @@ import { GUIDES, ROLES, TESTIMONIALS, USERS, VENDORS } from "../fixtures/people"
 import { SETTINGS, SITE_CONTENT } from "../fixtures/site-content"
 import { CITIES, DIETARY_NOTES, EMAIL_DOMAINS, FIRST_NAMES_F, FIRST_NAMES_M, LAST_NAMES } from "./names"
 
-export const SCHEMA_VERSION = 1
-export const SEED_VERSION = "2026.10.1"
+export const SCHEMA_VERSION = 2
+export const SEED_VERSION = "2026.12.2"
 /** Payments submitted by customers point at an illustrated "bukti transfer" (never a real file). */
 export const PROOF_ILLUSTRATION_ID = "proof-transfer-illustration"
 
@@ -908,7 +908,7 @@ class SeedBuilder {
     this.fill(d20, 3, "confirmed_paid")
     this.book({ dep: d20, pax: 2, outcome: "awaiting_submitted", source: "website" })
 
-    const d21 = D({ pkgId: "pkg_lbj_sailing_3h2m", start: 60, min: 9, guideId: "gde_agustinus" })
+    const d21 = D({ pkgId: "pkg_lbj_sailing_3h2m", start: 62, min: 9, guideId: "gde_agustinus" })
     this.fill(d21, 2, "confirmed_deposit")
     this.book({ dep: d21, pax: 2, outcome: "pending", source: "website" })
     this.book({ dep: d21, pax: 1, outcome: "cancel_hold_expired", source: "website" })
@@ -1189,13 +1189,13 @@ class SeedBuilder {
     const quoD = this.quotation(inqD, { version: 1, status: "accepted", sentOffset: -50, validDays: 7, respondedOffset: -47, title: "Private Jogja Family Trip · 6 pax", packageId: "pkg_yog_family_4h3m", proposedStart: 40, durationDays: 4, lines: [{ label: "Private Jogja Family Trip · 6 pax", quantity: 6, unitPrice: 2_850_000 }], discount: 500_000 })
     this.convert(inqD, quoD, { offset: -46, outcome: "confirmed_paid", guideId: "gde_rara", checklistDone: 2 })
 
-    // E — Custom Raja Ampat diving, converted 10 hours ago, awaiting payment
-    const e = this.newCustomer({ createdAt: this.at(-21, 11), source: "referral", name: "Andreas Halim", gender: "L", city: "Medan" })
-    const inqE = this.inquiry({ type: "custom", customer: e, source: "referral", createdOffset: -21, stage: "won", history: [["contacted", -20], ["quotation_sent", -16], ["negotiation", -12], ["quotation_sent", -6], ["won", -2]], destinationIds: ["dst_raja_ampat"], travelDates: { kind: "flexible", month: this.d(75).slice(0, 7) }, durationDays: 6, groupSize: 4, budget: "gt_20jt", interests: ["diving", "snorkeling", "fotografi"], message: "Keluarga Halim, 2 penyelam bersertifikat dan 2 snorkeler.", assigneeId: "usr_dimas", followUps: [{ offset: -20, channel: "telepon", body: "Diskusi kebutuhan diving dan sertifikasi peserta." }, { offset: -11, channel: "whatsapp", body: "Tamu minta opsi homestay lebih nyaman; siapkan revisi." }] })
-    this.quotation(inqE, { version: 1, status: "rejected", sentOffset: -16, validDays: 7, respondedOffset: -12, title: "Custom Raja Ampat Diving · 4 pax", proposedStart: 75, durationDays: 6, lines: [{ label: "Paket custom Raja Ampat Diving 6H5M (per orang)", quantity: 4, unitPrice: 24_500_000 }], itinerarySummary: ["Sorong – Waisai", "Cape Kri & Sardine Reef", "Piaynemo", "Arborek & Manta Sandy", "Friwen Wall", "Kembali"] })
-    const quoE = this.quotation(inqE, { version: 2, status: "accepted", sentOffset: -6, validDays: 7, respondedOffset: -2, title: "Custom Raja Ampat Diving · 4 pax (revisi)", proposedStart: 75, durationDays: 6, lines: [{ label: "Paket custom Raja Ampat Diving 6H5M (per orang)", quantity: 4, unitPrice: 22_500_000 }, { label: "Upgrade resor tepi laut", quantity: 1, unitPrice: 4_000_000 }], itinerarySummary: ["Sorong – Waisai", "Cape Kri & Sardine Reef", "Piaynemo", "Arborek & Manta Sandy", "Friwen Wall", "Kembali"] })
+    // E — Custom Raja Ampat diving, converted 2 days ago, confirmed & paid
+    const e = this.newCustomer({ createdAt: this.at(-23, 11), source: "referral", name: "Andreas Halim", gender: "L", city: "Medan" })
+    const inqE = this.inquiry({ type: "custom", customer: e, source: "referral", createdOffset: -23, stage: "won", history: [["contacted", -22], ["quotation_sent", -17], ["negotiation", -13], ["quotation_sent", -7], ["won", -3]], destinationIds: ["dst_raja_ampat"], travelDates: { kind: "flexible", month: this.d(75).slice(0, 7) }, durationDays: 6, groupSize: 4, budget: "gt_20jt", interests: ["diving", "snorkeling", "fotografi"], message: "Keluarga Halim, 2 penyelam bersertifikat dan 2 snorkeler.", assigneeId: "usr_dimas", followUps: [{ offset: -22, channel: "telepon", body: "Diskusi kebutuhan diving dan sertifikasi peserta." }, { offset: -12, channel: "whatsapp", body: "Tamu minta opsi homestay lebih nyaman; siapkan revisi." }] })
+    this.quotation(inqE, { version: 1, status: "rejected", sentOffset: -17, validDays: 7, respondedOffset: -13, title: "Custom Raja Ampat Diving · 4 pax", proposedStart: 75, durationDays: 6, lines: [{ label: "Paket custom Raja Ampat Diving 6H5M (per orang)", quantity: 4, unitPrice: 24_500_000 }], itinerarySummary: ["Sorong – Waisai", "Cape Kri & Sardine Reef", "Piaynemo", "Arborek & Manta Sandy", "Friwen Wall", "Kembali"] })
+    const quoE = this.quotation(inqE, { version: 2, status: "accepted", sentOffset: -7, validDays: 7, respondedOffset: -3, title: "Custom Raja Ampat Diving · 4 pax (revisi)", proposedStart: 75, durationDays: 6, lines: [{ label: "Paket custom Raja Ampat Diving 6H5M (per orang)", quantity: 4, unitPrice: 22_500_000 }, { label: "Upgrade resor tepi laut", quantity: 1, unitPrice: 4_000_000 }], itinerarySummary: ["Sorong – Waisai", "Cape Kri & Sardine Reef", "Piaynemo", "Arborek & Manta Sandy", "Friwen Wall", "Kembali"] })
     const pkgE = this.customPackage({ id: "pkg_custom_ra_diving", slug: "custom-raja-ampat-diving-keluarga-halim", code: "NV-CUS-0002", title: "Custom Trip Raja Ampat Diving — Keluarga Halim", destinationId: "dst_raja_ampat", days: 6, summary: "Perjalanan diving dan snorkeling 6 hari untuk keluarga Halim.", plan: quoE.itinerarySummary, coverMediaId: "img-ra-karst-aerial", galleryMediaIds: ["img-ra-kri-reef", "img-ra-piaynemo"], costTemplate: [fixed("transport", "Speedboat charter 5 hari", 38_000_000), fixed("guide", "Dive master & guide", 9_000_000), fixed("accommodation", "Upgrade resor tepi laut", 5_000_000), perPax("accommodation", "Resor 5 malam", 4_200_000), perPax("activities", "Paket diving / snorkeling", 1_600_000), perPax("tickets", "Kartu jasa lingkungan", 700_000)], quotationId: quoE.id })
-    this.convert(inqE, quoE, { offset: 0, outcome: "awaiting", guideId: "gde_yonas", packageFixture: pkgE })
+    this.convert(inqE, quoE, { offset: -2, outcome: "confirmed_paid", guideId: "gde_yonas", packageFixture: pkgE })
   }
 
   openInquiries() {
@@ -1273,6 +1273,140 @@ class SeedBuilder {
     this.quotation(inqY, { version: 1, status: "rejected", sentOffset: -82, validDays: 7, respondedOffset: -76, title: "Custom Raja Ampat · 4 pax", proposedStart: -30, durationDays: 6, lines: [{ label: "Paket custom Raja Ampat 6H5M (per orang)", quantity: 4, unitPrice: 21_000_000 }], itinerarySummary: ["Sorong – Waisai", "Kri", "Piaynemo", "Wayag", "Arborek", "Kembali"] })
     const z = prospect("website", -33)
     this.inquiry({ type: "general", customer: z, source: "website", createdOffset: -33, stage: "lost", lostReason: "tidak_ada_respons", history: [["contacted", -32], ["lost", -20]], packageId: "pkg_lbk_gili_3h2m", travelDates: { kind: "flexible" }, groupSize: 2, followUps: [{ offset: -32, channel: "whatsapp", body: "Mengirim jadwal open trip terdekat." }, { offset: -26, channel: "whatsapp", body: "Follow-up kedua, belum ada balasan." }] })
+
+    // Recent closed-lost leads (0–30d) for realistic win rate
+    const recentLost: { offset: number; pkg: ID; source: Source; reason: LostReason; pax: number }[] = [
+      { offset: -17, pkg: "pkg_lbj_sailing_3h2m", source: "instagram", reason: "tanggal_tidak_cocok", pax: 2 },
+      { offset: -25, pkg: "pkg_ra_wayag_piaynemo_5h4m", source: "google_ads", reason: "harga", pax: 3 },
+    ]
+    for (const item of recentLost) {
+      const cust = prospect(item.source, item.offset)
+      this.inquiry({
+        type: "general",
+        customer: cust,
+        source: item.source,
+        createdOffset: item.offset,
+        stage: "lost",
+        lostReason: item.reason,
+        history: [["contacted", item.offset + 1], ["lost", item.offset + 5]],
+        packageId: item.pkg,
+        travelDates: { kind: "flexible" },
+        groupSize: item.pax,
+      })
+    }
+
+    // Historical inquiries (30–60d, 60–90d, and >90d) for natural period-over-period growth
+    const historical: { offset: number; pkg: ID; source: Source; stage: "won" | "lost"; reason?: LostReason; pax: number; type: InquiryType }[] = [
+      // 30–60d ago (previous 30d window: 12 added + 3 existing = 15, plus 2 existing above = ~16)
+      { offset: -32, pkg: "pkg_brm_sunrise_1h", source: "instagram", stage: "won", pax: 4, type: "general" },
+      { offset: -35, pkg: "pkg_np_west_snorkeling_1h", source: "website", stage: "lost", reason: "tanggal_tidak_cocok", pax: 2, type: "general" },
+      { offset: -37, pkg: "pkg_yog_heritage_3h2m", source: "whatsapp", stage: "won", pax: 5, type: "general" },
+      { offset: -39, pkg: "pkg_lbk_gili_3h2m", source: "tiktok", stage: "lost", reason: "tidak_ada_respons", pax: 3, type: "general" },
+      { offset: -41, pkg: "pkg_blt_island_hopping_3h2m", source: "website", stage: "won", pax: 4, type: "general" },
+      { offset: -43, pkg: "pkg_bali_ubud_sidemen_4h3m", source: "instagram", stage: "lost", reason: "harga", pax: 2, type: "private" },
+      { offset: -45, pkg: "pkg_lbj_daytrip_speedboat", source: "whatsapp", stage: "won", pax: 3, type: "general" },
+      { offset: -48, pkg: "pkg_brm_ijen_3h2m", source: "google_ads", stage: "lost", reason: "pilih_kompetitor", pax: 4, type: "general" },
+      { offset: -50, pkg: "pkg_lbk_rinjani_3h2m", source: "website", stage: "lost", reason: "rencana_batal", pax: 2, type: "general" },
+      { offset: -53, pkg: "pkg_np_private_2h1m", source: "referral", stage: "won", pax: 4, type: "private" },
+      { offset: -55, pkg: "pkg_bali_munduk_2h1m", source: "instagram", stage: "lost", reason: "tidak_ada_respons", pax: 2, type: "general" },
+      { offset: -57, pkg: "pkg_yog_family_4h3m", source: "whatsapp", stage: "lost", reason: "tanggal_tidak_cocok", pax: 6, type: "private" },
+      // 60–90d ago (helps stabilize 90d window)
+      { offset: -62, pkg: "pkg_lbj_sailing_3h2m", source: "website", stage: "won", pax: 3, type: "general" },
+      { offset: -66, pkg: "pkg_bali_honeymoon_5h4m", source: "instagram", stage: "lost", reason: "harga", pax: 2, type: "private" },
+      { offset: -69, pkg: "pkg_brm_sunrise_1h", source: "tiktok", stage: "won", pax: 4, type: "general" },
+      { offset: -73, pkg: "pkg_lbk_gili_3h2m", source: "whatsapp", stage: "won", pax: 2, type: "general" },
+      { offset: -78, pkg: "pkg_np_west_snorkeling_1h", source: "google_ads", stage: "lost", reason: "pilih_kompetitor", pax: 4, type: "general" },
+      { offset: -82, pkg: "pkg_yog_heritage_3h2m", source: "website", stage: "lost", reason: "tidak_ada_respons", pax: 3, type: "general" },
+      { offset: -85, pkg: "pkg_blt_island_hopping_3h2m", source: "instagram", stage: "won", pax: 5, type: "general" },
+      { offset: -88, pkg: "pkg_bali_munduk_2h1m", source: "referral", stage: "lost", reason: "rencana_batal", pax: 2, type: "general" },
+      // >90d ago (previous 90d window)
+      { offset: -96, pkg: "pkg_lbj_sailing_3h2m", source: "website", stage: "won", pax: 4, type: "general" },
+      { offset: -104, pkg: "pkg_brm_sunrise_1h", source: "instagram", stage: "won", pax: 3, type: "general" },
+      { offset: -118, pkg: "pkg_yog_heritage_3h2m", source: "whatsapp", stage: "lost", reason: "harga", pax: 5, type: "private" },
+      { offset: -126, pkg: "pkg_bali_munduk_2h1m", source: "website", stage: "won", pax: 2, type: "general" },
+      { offset: -138, pkg: "pkg_lbk_gili_3h2m", source: "google_ads", stage: "lost", reason: "pilih_kompetitor", pax: 3, type: "general" },
+      { offset: -146, pkg: "pkg_np_west_snorkeling_1h", source: "tiktok", stage: "won", pax: 4, type: "general" },
+    ]
+    for (const item of historical) {
+      const cust = prospect(item.source, item.offset)
+      const inq = this.inquiry({
+        type: item.type,
+        customer: cust,
+        source: item.source,
+        createdOffset: item.offset,
+        stage: item.stage,
+        lostReason: item.stage === "lost" ? item.reason : undefined,
+        history: [["contacted", item.offset + 1], [item.stage, item.offset + 4]],
+        packageId: item.pkg,
+        travelDates: { kind: "exact", startDate: this.d(Math.min(item.offset + 30, -2)) },
+        groupSize: item.pax,
+      })
+      if (item.stage === "won" && item.type !== "general") {
+        const pkg = this.pkg(item.pkg)
+        const unitPrice = pkg.pricing.kind === "per_pax" ? pkg.pricing.pricePerPax : 2_250_000
+        this.quotation(inq, {
+          version: 1,
+          status: "accepted",
+          sentOffset: item.offset + 2,
+          validDays: 7,
+          respondedOffset: item.offset + 4,
+          title: `${pkg.title} · ${item.pax} pax`,
+          packageId: item.pkg,
+          proposedStart: Math.min(item.offset + 30, -2),
+          durationDays: pkg.durationDays,
+          lines: [{ label: `${pkg.title} · ${item.pax} pax`, quantity: item.pax, unitPrice }],
+        })
+      }
+    }
+  }
+
+  /**
+   * Extra historical bookings (30–60d, 60–90d, and >90d ago) added after the core story
+   * so existing PRNG draws stay intact while period-over-period KPI growth reads naturally.
+   */
+  historicalBookings() {
+    const findDep = (pkgId: ID, startOffset: number) =>
+      Object.values(this.db.departures).find((d) => d.packageId === pkgId && d.startDate === this.d(startOffset))!
+
+    // 30–60d ago (keep RA +2 pax in prev 30d for natural revenue & ~20% profit margin)
+    const d13 = findDep("pkg_ra_wayag_piaynemo_5h4m", 34)
+    this.book({ dep: d13, pax: 2, outcome: "confirmed_paid", createdOffset: -41 })
+
+    const d08 = findDep("pkg_lbj_sailing_3h2m", -1)
+    this.book({ dep: d08, pax: 2, outcome: "confirmed_paid", createdOffset: -13 })
+    this.book({ dep: d08, pax: 1, outcome: "confirmed_paid", createdOffset: -34 })
+
+    const d06 = findDep("pkg_lbk_gili_3h2m", -12)
+    this.book({ dep: d06, pax: 3, outcome: "completed", createdOffset: -15 })
+    this.book({ dep: d06, pax: 2, outcome: "completed", createdOffset: -20 })
+
+    const d16 = findDep("pkg_yog_heritage_3h2m", 7)
+    this.book({ dep: d16, pax: 2, outcome: "confirmed_paid", createdOffset: -12 })
+    this.book({ dep: d16, pax: 2, outcome: "confirmed_paid", createdOffset: -18 })
+
+    const d17 = findDep("pkg_lbj_daytrip_speedboat", 13)
+    this.book({ dep: d17, pax: 2, outcome: "confirmed_paid", createdOffset: -10 })
+    this.book({ dep: d17, pax: 2, outcome: "confirmed_paid", createdOffset: -16 })
+
+    const d18 = findDep("pkg_blt_island_hopping_3h2m", 16)
+    this.book({ dep: d18, pax: 2, outcome: "confirmed_paid", createdOffset: -19 })
+    this.book({ dep: d18, pax: 2, outcome: "confirmed_paid", createdOffset: -23 })
+
+    const d14 = findDep("pkg_lbk_rinjani_3h2m", 45)
+    this.book({ dep: d14, pax: 2, outcome: "confirmed_paid", createdOffset: -21 })
+
+    // 60–90d ago
+    const d05 = findDep("pkg_np_west_snorkeling_1h", -45)
+    this.book({ dep: d05, pax: 2, outcome: "completed", createdOffset: -66 })
+    this.book({ dep: d05, pax: 2, outcome: "completed", createdOffset: -76 })
+
+    const d04 = findDep("pkg_yog_heritage_3h2m", -70)
+    this.book({ dep: d04, pax: 2, outcome: "completed", createdOffset: -84 })
+
+    // >90d ago
+    const d03 = findDep("pkg_bali_munduk_2h1m", -95)
+    this.book({ dep: d03, pax: 2, outcome: "completed", createdOffset: -115 })
+    this.book({ dep: d03, pax: 2, outcome: "completed", createdOffset: -135 })
   }
 
   // ------------------------------------------------------------------ finish
@@ -1337,5 +1471,6 @@ export function buildSeed(now: Date | Timestamp = new Date()): DemoDatabase {
   builder.scheduledTrips()
   builder.privateTrips()
   builder.openInquiries()
+  builder.historicalBookings()
   return builder.finish()
 }

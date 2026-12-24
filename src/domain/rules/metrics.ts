@@ -120,7 +120,7 @@ export function departureRealized(db: DemoDatabase, departure: Departure, today:
 export interface OverviewKpis {
   bookings: Comparison
   bookingValue: Comparison & { pipeline: IDR }
-  inquiries: Comparison & { won: number; lost: number; conversionRate: number | null }
+  inquiries: Comparison & { won: number; lost: number; inProgress: number; conversionRate: number | null }
   upcoming: { departures: number; pax: number }
   outstanding: { amount: IDR; overdue: IDR; bookings: number }
   profitability: { profit: IDR; revenue: IDR; margin: number | null; departures: number }
@@ -176,7 +176,13 @@ export function overviewKpis(db: DemoDatabase, now: Timestamp, days: number): Ov
       ...compare(value(secured(created(current))), value(secured(created(previous)))),
       pipeline: value(bookings.filter((b) => b.status === "pending" || b.status === "awaiting_payment")),
     },
-    inquiries: { ...compare(currentInquiries.length, inquiriesIn(previous).length), won, lost, conversionRate: won + lost > 0 ? won / (won + lost) : null },
+    inquiries: {
+      ...compare(currentInquiries.length, inquiriesIn(previous).length),
+      won,
+      lost,
+      inProgress: currentInquiries.length - won - lost,
+      conversionRate: won + lost > 0 ? won / (won + lost) : null,
+    },
     upcoming: { departures: upcoming.length, pax: upcomingPax },
     outstanding: { amount: outstanding, overdue, bookings: owing },
     profitability: { profit, revenue, margin: revenue > 0 ? profit / revenue : null, departures: estimates.length },

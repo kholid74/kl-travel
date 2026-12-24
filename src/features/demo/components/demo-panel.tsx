@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState, type ComponentProps } from "react"
 import { toast } from "sonner"
-import { ExternalLink, HardDrive, RotateCcw } from "lucide-react"
+import { HardDrive, RotateCcw } from "lucide-react"
 import { formatDate } from "@/lib/format"
 import { Button } from "@/components/ui/button"
 import {
@@ -71,7 +71,7 @@ export function DemoPanel({ context, onNavigate }: { context: "public" | "dashbo
   return (
     <div className="space-y-4 text-sm">
       <div>
-        <p className="font-semibold text-foreground">Mode demo</p>
+        <p className="font-semibold text-foreground">Mode Demo</p>
         <p className="mt-1 text-muted-foreground">
           NusaVista Journey adalah brand fiktif untuk mendemokan website travel dan dashboard operasional. Booking, pembayaran, dan pesan
           hanya simulasi.
@@ -100,16 +100,10 @@ export function DemoPanel({ context, onNavigate }: { context: "public" | "dashbo
       </div>
 
       <div className="grid gap-2">
-        {context === "public" ? (
+        {context === "public" && (
           <Button asChild variant="default">
             <Link href={demoEntered ? "/dashboard" : "/login"} onClick={onNavigate}>
               Buka dashboard operasional
-            </Link>
-          </Button>
-        ) : (
-          <Button asChild variant="secondary">
-            <Link href="/" target="_blank">
-              Lihat website publik <ExternalLink aria-hidden="true" />
             </Link>
           </Button>
         )}

@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useMemo, type ReactNode } from "react"
-import { ArrowRight } from "lucide-react"
+import { AlertCircle, ArrowRight, Plus } from "lucide-react"
 import { diffDays } from "@/lib/dates"
 import { formatDate, formatDateRange, formatIDR, formatIDRCompact, formatNumber, formatPercent, formatRelativeDay } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -30,6 +30,7 @@ import { PageSkeleton } from "@/components/dashboard/page-skeleton"
 import { SectionCard } from "@/components/dashboard/section-card"
 import { SeatMeter } from "@/components/shared/seat-meter"
 import { StatusBadge } from "@/components/shared/status-badge"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { BOOKING_STATUS_TONE } from "@/features/bookings/labels"
 import { STAGE_TONE } from "@/features/inquiries/labels"
@@ -116,11 +117,17 @@ export function OverviewPage() {
   }
 
   const showPeriodFilter = roleKey === "owner" || roleKey === "sales"
+  const periodBadge = showPeriodFilter ? (
+    <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-[0.6875rem] font-medium whitespace-nowrap text-text-muted tabular-nums">
+      {days} hari
+    </span>
+  ) : undefined
 
   const kpiBookingCount = (
     <KpiCard
       label="Total booking"
       value={formatNumber(kpis.bookings.value)}
+      badge={periodBadge}
       change={kpis.bookings.change}
       changeLabel={changeLabel}
       hint="Booking baru di periode ini, tidak termasuk yang dibatalkan."
@@ -131,9 +138,10 @@ export function OverviewPage() {
     <KpiCard
       label="Nilai booking"
       value={formatIDR(kpis.bookingValue.value)}
+      badge={periodBadge}
       change={kpis.bookingValue.change}
       changeLabel={changeLabel}
-      hint={<>Booking terkonfirmasi. Pipeline belum terkonfirmasi: <strong className="text-text-strong">{formatIDR(kpis.bookingValue.pipeline)}</strong></>}
+      hint={<>Booking terkonfirmasi. Menunggu konfirmasi: <strong className="text-text-strong">{formatIDR(kpis.bookingValue.pipeline)}</strong></>}
       href="/dashboard/bookings"
     />
   )
@@ -141,12 +149,13 @@ export function OverviewPage() {
     <KpiCard
       label="Inquiry baru"
       value={formatNumber(kpis.inquiries.value)}
+      badge={periodBadge}
       change={kpis.inquiries.change}
       changeLabel={changeLabel}
       hint={
         kpis.inquiries.conversionRate === null
-          ? "Belum ada inquiry periode ini yang berhasil atau gagal."
-          : `Konversi ${formatPercent(kpis.inquiries.conversionRate, 0)} (${kpis.inquiries.won} berhasil, ${kpis.inquiries.lost} gagal)`
+          ? `0 berhasil · ${kpis.inquiries.inProgress} proses · 0 gagal`
+          : `Win rate: ${formatPercent(kpis.inquiries.conversionRate, 0)} (${kpis.inquiries.won} berhasil · ${kpis.inquiries.inProgress} proses · ${kpis.inquiries.lost} gagal)`
       }
       href="/dashboard/inquiries"
     />
@@ -155,7 +164,12 @@ export function OverviewPage() {
     <KpiCard
       label="Keberangkatan mendatang"
       value={formatNumber(kpis.upcoming.departures)}
-      hint={`${UPCOMING_WINDOW_DAYS} hari ke depan · ${kpis.upcoming.pax} peserta terkonfirmasi`}
+      badge={
+        <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-[0.6875rem] font-medium whitespace-nowrap text-text-muted">
+          {UPCOMING_WINDOW_DAYS} hari ke depan
+        </span>
+      }
+      hint={`${kpis.upcoming.pax} peserta terkonfirmasi`}
       href="/dashboard/departures"
     />
   )
@@ -163,28 +177,43 @@ export function OverviewPage() {
     <KpiCard
       label="Pembayaran tertunda"
       value={formatIDR(kpis.outstanding.amount)}
+      accent={kpis.outstanding.overdue > 0 ? "danger" : undefined}
+      badge={
+        <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-[0.6875rem] font-medium whitespace-nowrap text-text-muted">
+          Semua periode
+        </span>
+      }
       hint={
         <>
-          {kpis.outstanding.bookings} booking belum lunas.{" "}
+          Semua periode · {kpis.outstanding.bookings} booking belum lunas.{" "}
           {kpis.outstanding.overdue > 0 ? (
-            <strong className="text-tone-danger">Lewat jatuh tempo {formatIDR(kpis.outstanding.overdue)}</strong>
+            <strong className="inline-flex items-center gap-1 text-tone-danger">
+              <AlertCircle className="size-3 shrink-0" aria-hidden="true" />
+              Lewat jatuh tempo {formatIDR(kpis.outstanding.overdue)}
+            </strong>
           ) : (
             "Tidak ada yang lewat jatuh tempo."
           )}
         </>
       }
-      href={roleKey === "finance" ? "/dashboard/invoices" : "/dashboard/bookings?bayar=belum-lunas"}
+      href="/dashboard/payments"
     />
   )
   const kpiProfitability = (
     <KpiCard
       label="Estimasi profitabilitas"
       value={formatIDR(kpis.profitability.profit)}
-      badge={<StatusBadge tone="accent" dot={false} className="h-5 px-2 text-[0.6875rem]">Estimasi</StatusBadge>}
+      badge={
+        <span title="Estimasi = Pendapatan − HPP">
+          <StatusBadge tone="info" dot={false} className="h-5 px-2 text-[0.6875rem] font-semibold">
+            Estimasi
+          </StatusBadge>
+        </span>
+      }
       hint={
         kpis.profitability.margin === null
           ? `Belum ada peserta terkonfirmasi untuk ${PROFIT_WINDOW_DAYS} hari ke depan.`
-          : `Laba kotor ${kpis.profitability.departures} keberangkatan dalam ${PROFIT_WINDOW_DAYS} hari · margin ${formatPercent(kpis.profitability.margin)}`
+          : `Laba kotor ${kpis.profitability.departures} keberangkatan (${PROFIT_WINDOW_DAYS} hari ke depan) · margin ${formatPercent(kpis.profitability.margin)}`
       }
       href="/dashboard/costing"
     />
@@ -386,26 +415,43 @@ export function OverviewPage() {
     <div>
       <PageHeader
         title="Dashboard"
-        meta={role ? <StatusBadge tone="accent" dot={false}>{role.name}</StatusBadge> : undefined}
+        meta={
+          role ? (
+            <StatusBadge tone="neutral" dot={false} className="bg-ocean-900/8 text-ocean-900">
+              {role.name}
+            </StatusBadge>
+          ) : undefined
+        }
         description={roleDescriptions[roleKey]}
         actions={
-          showPeriodFilter ? (
-            <div role="radiogroup" aria-label="Periode KPI" className="inline-flex rounded-md border border-line bg-card p-0.5">
-              {PERIODS.map((period) => (
-                <button
-                  key={period.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={days === Number(period.value)}
-                  onClick={() => setQuery({ periode: period.value === "30" ? null : period.value })}
-                  className={cn(
-                    "h-8 rounded-[5px] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    days === Number(period.value) ? "bg-ocean-800 text-white" : "text-text-muted hover:text-text-strong",
-                  )}
-                >
-                  {period.label}
-                </button>
-              ))}
+          showPeriodFilter || can("bookings.manage") ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {showPeriodFilter && (
+                <div role="radiogroup" aria-label="Periode KPI" className="inline-flex rounded-md border border-line bg-card p-0.5">
+                  {PERIODS.map((period) => (
+                    <button
+                      key={period.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={days === Number(period.value)}
+                      onClick={() => setQuery({ periode: period.value === "30" ? null : period.value })}
+                      className={cn(
+                        "h-8 rounded-[5px] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        days === Number(period.value) ? "bg-ocean-800 text-white" : "text-text-muted hover:text-text-strong",
+                      )}
+                    >
+                      {period.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {can("bookings.manage") && (
+                <Button asChild size="sm" className="h-9">
+                  <Link href="/dashboard/bookings/new">
+                    <Plus aria-hidden="true" /> Catat Booking
+                  </Link>
+                </Button>
+              )}
             </div>
           ) : undefined
         }

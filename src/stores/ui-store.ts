@@ -39,6 +39,7 @@ interface UiState {
   /** Last chosen view per page, e.g. { inquiries: "board" }. */
   views: Record<string, string>
   demoGuideDismissed: boolean
+  roleHintDismissed: boolean
   /** Last visit per demo-journey page (ISO time), for steps the data cannot show. */
   journeyVisits: Partial<Record<JourneyVisit, string>>
   setSidebarCollapsed: (value: boolean) => void
@@ -47,6 +48,7 @@ interface UiState {
   exitDemo: () => void
   setView: (page: string, view: string) => void
   setDemoGuideDismissed: (value: boolean) => void
+  setRoleHintDismissed: (value: boolean) => void
   recordVisit: (key: JourneyVisit, at: string) => void
 }
 
@@ -58,6 +60,7 @@ export const useUiStore = create<UiState>()(
       demoEntered: false,
       views: {},
       demoGuideDismissed: false,
+      roleHintDismissed: false,
       journeyVisits: {},
       setSidebarCollapsed: (value) => set({ sidebarCollapsed: value }),
       setPersona: (userId) => set({ personaId: userId }),
@@ -65,18 +68,20 @@ export const useUiStore = create<UiState>()(
       exitDemo: () => set({ demoEntered: false }),
       setView: (page, view) => set((state) => ({ views: { ...state.views, [page]: view } })),
       setDemoGuideDismissed: (value) => set({ demoGuideDismissed: value }),
+      setRoleHintDismissed: (value) => set({ roleHintDismissed: value }),
       recordVisit: (key, at) => set((state) => ({ journeyVisits: { ...state.journeyVisits, [key]: at } })),
     }),
     {
       name: "nusavista-demo:ui",
       storage: createJSONStorage(() => safeStorage),
       skipHydration: true,
-      partialize: ({ sidebarCollapsed, personaId, demoEntered, views, demoGuideDismissed, journeyVisits }) => ({
+      partialize: ({ sidebarCollapsed, personaId, demoEntered, views, demoGuideDismissed, roleHintDismissed, journeyVisits }) => ({
         sidebarCollapsed,
         personaId,
         demoEntered,
         views,
         demoGuideDismissed,
+        roleHintDismissed,
         journeyVisits,
       }),
     },

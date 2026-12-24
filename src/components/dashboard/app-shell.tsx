@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { DemoDataBanner } from "@/features/demo/components/demo-banner"
-import { JourneyTracker } from "@/features/demo/components/demo-journey"
+import { JourneyTracker, useDemoJourney } from "@/features/demo/components/demo-journey"
 import { DemoPanel } from "@/features/demo/components/demo-panel"
 import { cn } from "@/lib/utils"
 import { useUiStore } from "@/stores/ui-store"
@@ -24,6 +24,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [demoOpen, setDemoOpen] = useState(false)
   const current = findNavItem(pathname)
+  const journeySteps = useDemoJourney()
+  const journeyDone = journeySteps?.filter((s) => s.done).length ?? 0
+  const journeyTotal = journeySteps?.length ?? 7
 
   return (
     <div className="flex min-h-dvh bg-background">
@@ -38,8 +41,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo compact={collapsed} className="[&_svg]:size-6" />
           </Link>
         </div>
-        <div className="no-scrollbar flex-1 overflow-y-auto">
-          <SidebarNav pathname={pathname} collapsed={collapsed} />
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="sidebar-scrollbar flex-1 overflow-y-auto">
+            <SidebarNav pathname={pathname} collapsed={collapsed} />
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 bottom-0 left-0 h-6 bg-gradient-to-t from-ocean-950 to-transparent"
+          />
         </div>
         <div className="border-t border-ivory-50/10 p-3">
           <button
@@ -90,10 +99,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <Popover open={demoOpen} onOpenChange={setDemoOpen}>
-            <PopoverTrigger className="inline-flex h-7 items-center gap-1.5 rounded-full bg-sand-100 px-2.5 text-xs font-semibold text-sand-800 outline-none hover:bg-sand-300/60 focus-visible:ring-2 focus-visible:ring-ring">
+            <PopoverTrigger className="inline-flex h-7 items-center gap-1.5 rounded-full bg-sand-100 px-2.5 text-xs font-semibold text-sand-800 tabular-nums outline-none hover:bg-sand-300/60 focus-visible:ring-2 focus-visible:ring-ring">
               <FlaskConical className="size-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Mode Demo</span>
-              <span className="sm:hidden">Demo</span>
+              <span className="hidden sm:inline">
+                {journeySteps ? `Mode Demo · ${journeyDone}/${journeyTotal}` : "Mode Demo"}
+              </span>
+              <span className="sm:hidden">{journeySteps ? `Demo · ${journeyDone}/${journeyTotal}` : "Demo"}</span>
             </PopoverTrigger>
             <PopoverContent align="end" className="max-h-[80dvh] w-80 overflow-y-auto p-4">
               <DemoPanel context="dashboard" onNavigate={() => setDemoOpen(false)} />

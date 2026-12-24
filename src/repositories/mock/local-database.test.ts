@@ -30,6 +30,18 @@ describe("LocalDatabase", () => {
     expect(unknown.notices).toContain("reset_corrupt")
   })
 
+  it("auto-reseeds older schema/seed versions without corrupt warning", () => {
+    const oldDoc = buildSeed(NOW)
+    oldDoc.meta.schemaVersion = 1
+    oldDoc.meta.seedVersion = "2026.10.1"
+    const storage = createMemoryStorage({ [DB_STORAGE_KEY]: JSON.stringify(oldDoc) })
+    const state = new LocalDatabase({ storage, clock: clockAt(addHours(NOW, 24)) }).load()
+    expect(state.notices).toContain("seeded")
+    expect(state.notices).not.toContain("reset_corrupt")
+    expect(state.db.meta.seedVersion).not.toBe("2026.10.1")
+    expect(state.db.meta.seedAnchor).toBe("2026-10-21")
+  })
+
   it("commits transactions on top of the latest stored document", () => {
     const storage = createMemoryStorage()
     const tabA = new LocalDatabase({ storage, clock: clockAt(NOW) })

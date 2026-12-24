@@ -61,10 +61,10 @@ describe.each(NOWS)("seed built at %s", (now) => {
     expect(Object.keys(db.packages)).toHaveLength(20)
     expect(departures).toHaveLength(27)
     expect(bookings.length).toBeGreaterThanOrEqual(60)
-    expect(bookings.length).toBeLessThanOrEqual(80)
+    expect(bookings.length).toBeLessThanOrEqual(110)
     expect(Object.keys(db.customers).length).toBeGreaterThanOrEqual(55)
-    expect(Object.keys(db.customers).length).toBeLessThanOrEqual(80)
-    expect(Object.keys(db.inquiries)).toHaveLength(26)
+    expect(Object.keys(db.customers).length).toBeLessThanOrEqual(140)
+    expect(Object.keys(db.inquiries)).toHaveLength(54)
     expect(JSON.stringify(db).length).toBeLessThan(1_200_000)
   })
 
